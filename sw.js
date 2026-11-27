@@ -1,6 +1,6 @@
 // Funciona sem internet: responde do cache e atualiza em segundo plano.
 // Suba a versão a cada mudança publicada. Ponha em FILES todo arquivo que o app precisa offline.
-const CACHE = 'taf-v1';
+const CACHE = 'taf-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'emblema.webp', 'icones/corda.webp', 'icones/abdominal.webp', 'icones/corrida.webp', 'icones/tiro.webp', 'icones/natacao.webp', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
