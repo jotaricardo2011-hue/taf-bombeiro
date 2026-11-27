@@ -178,6 +178,38 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:4px 20px 
 .qtd .v.bate{animation:bate 220ms var(--ease-out)}
 @keyframes bate{40%{transform:scale(1.08)}}
 .serie{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+/* contagem 3-2-1 */
+.contagem{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:esmaece 160ms ease}
+.contagem b{font:700 min(52vw,240px)/1 Inter;font-variant-numeric:tabular-nums;color:var(--ink);animation:conta 900ms var(--ease-out) both}
+.contagem b.vai{color:var(--ouro);font-size:min(34vw,160px);letter-spacing:-.02em}
+.contagem small{position:absolute;bottom:calc(60px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:var(--muted);font-size:14px}
+@keyframes conta{from{opacity:0;transform:scale(1.5);filter:blur(6px)}60%{opacity:1;transform:scale(1);filter:blur(0)}to{opacity:.85;transform:scale(.94)}}
+/* evolução */
+.evo{margin-top:6px}
+.evo .ler{display:flex;align-items:baseline;gap:8px;min-height:26px;font-size:14.5px}
+.evo .ler b{font-size:17px}
+.evo svg{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y}
+.evo .grade{stroke:var(--line);stroke-width:1}
+.evo .eixo{fill:var(--faint);font:500 11px Inter;font-variant-numeric:tabular-nums}
+.evo .meta{stroke:var(--ouro);stroke-width:1.5;stroke-dasharray:5 5}
+.evo .meta-t{fill:var(--ouro);font:600 11px Inter}
+.evo .lin{fill:none;stroke:var(--pri);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.evo .pt{fill:var(--pri);stroke:var(--barra,var(--bg));stroke-width:2;transition:r 120ms var(--ease-out)}
+.evo .pt.ok{fill:var(--ouro)}
+.evo .pt.on{r:6}
+.evo .cruz{stroke:var(--faint);stroke-width:1}
+.evo .nota{font-size:12.5px;color:var(--faint);margin-top:4px}
+/* data do TAF */
+.faltam{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 14px 7px 10px;border-radius:99px;background:color-mix(in srgb,var(--ouro) 14%,transparent);color:var(--ouro);font-weight:600;font-size:14.5px}
+.faltam b{font-size:18px;font-variant-numeric:tabular-nums}
+.faltam.def{background:var(--soft);color:var(--muted);font-weight:500}
+/* chaves liga/desliga */
+.chave{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.chave span{flex:1}.chave small{display:block;color:var(--muted);font-size:13.5px}
+.chave i{width:46px;height:28px;border-radius:99px;background:var(--soft);position:relative;flex:none;transition:background-color 180ms ease;box-shadow:inset 0 0 0 1px var(--line)}
+.chave i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform 220ms var(--ease-out)}
+.chave[aria-checked=true] i{background:var(--pri)}
+.chave[aria-checked=true] i::after{transform:translateX(18px)}
 .serie .n{width:28px;color:var(--faint);font-weight:600;font-size:14px}
 .serie .info{flex:1}
 .metas .linha{align-items:flex-start;flex-direction:column;gap:8px}
@@ -291,15 +323,15 @@ function lerT(txt) {
 
 /* ================= provas do TAF ================= */
 const PROVAS = [
-  { k: 'corda', nome: 'Corda', dica: 'Subida em metros', un: 'm', passo: 0.5,
+  { k: 'corda', nome: 'Corda', dica: 'Subida em metros', un: 'm', passo: 0.5, mede: 'qtd',
     ic: svg('<path d="M12 2c-3 2.5 3 4.5 0 7s3 4.5 0 7 0 6 0 6"/><path d="M8 2h8"/>') },
-  { k: 'abdominal', nome: 'Abdominal', dica: 'Repetições', un: 'rep.', passo: 1, conta: true,
+  { k: 'abdominal', nome: 'Abdominal', dica: 'Repetições', un: 'rep.', passo: 1, conta: true, mede: 'qtd',
     ic: svg('<circle cx="6" cy="7" r="2"/><path d="M3 19h18M6 10l3 6h7l2-3"/>') },
-  { k: 'corrida', nome: 'Corrida', dica: 'Distância em km', un: 'km', passo: 0.1,
+  { k: 'corrida', nome: 'Corrida', dica: 'Distância em km', un: 'km', passo: 0.1, mede: 'tempo',
     ic: svg('<circle cx="15" cy="4" r="2"/><path d="M6 21l3.5-6 3 2.5V21M9.5 15L11 9l4 3.5 3.5-1M7 10l4-1"/>') },
-  { k: 'tiro', nome: 'Corrida tiro', dica: 'Velocidade em metros', un: 'm', passo: 10,
+  { k: 'tiro', nome: 'Corrida tiro', dica: 'Velocidade em metros', un: 'm', passo: 10, mede: 'tempo',
     ic: svg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>') },
-  { k: 'natacao', nome: 'Natação', dica: 'Distância em metros', un: 'm', passo: 25,
+  { k: 'natacao', nome: 'Natação', dica: 'Distância em metros', un: 'm', passo: 25, mede: 'tempo',
     ic: svg('<path d="M2 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0M2 21c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><circle cx="16" cy="7" r="2"/><path d="M5 13l5-4 3 3"/>') },
 ];
 const PROVA = Object.fromEntries(PROVAS.map(p => [p.k, p]));
@@ -338,7 +370,7 @@ function aplicarTema() {
 /* ================= navegação ================= */
 let passos = 0, raf = 0, trava = null;
 function tela(titulo, html, { voltar = null, acao = '' } = {}) {
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); pararContagem();
   $('#titulo').textContent = titulo;
   const v = $('#voltar'); v.hidden = !voltar;
   v.onclick = () => { if (passos > 1) history.back(); else location.hash = voltar; };
@@ -382,6 +414,7 @@ function telaHoje() {
     return `<a class="linha" href="#/treino/${p.k}">${anel(p, b ? b.qtd / m.qtd : 0, ok)}<div class="info"><div class="t">${esc(nomeDe(p))}</div><div class="s num">${rodando ? '<span class="azul">● Cronômetro ligado</span>' : s}</div></div>${ok ? '<span class="selo">META</span>' : `<span class="muted">${IC.dir}</span>`}</a>`;
   }).join('');
   const t = tela('', `<div class="hero"><img src="emblema.webp" alt=""><div><h2>${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2><p class="cap">${fmtData(iso)}</p></div></div>
+    ${seloTaf()}
     <div class="placar"><b>${bat}</b><span>de ${PROVAS.length} metas batidas hoje</span></div>
     <div class="barra"><i style="transform:scaleX(0)" data-x="${bat / PROVAS.length}"></i></div>
     <div class="rot">Provas</div><div class="entra">${linhas}</div>
@@ -391,6 +424,113 @@ function telaHoje() {
     $$('.anel .p', t).forEach(c => c.style.strokeDashoffset = c.dataset.alvo);
     const bi = $('.barra i', t); bi.style.transform = `scaleX(${bi.dataset.x})`;
   }));
+}
+
+/* ================= sons, apito e voz ================= */
+let actx;
+function audio() {
+  try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; }
+}
+function bipe(freq = 880, dur = 0.14, vol = 0.3, tipo = 'square', atraso = 0) {
+  if (db.som === false) return; const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + atraso;
+  o.type = tipo; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+// apito de árbitro: tom agudo com trinado
+function apito(dur = 0.55) {
+  if (db.som === false) return; const a = audio(); if (!a) return;
+  const t = a.currentTime, o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), g = a.createGain();
+  o.type = 'triangle'; o.frequency.value = 2750; lfo.frequency.value = 34; lg.gain.value = 170;
+  lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.setValueAtTime(0.45, t + dur - 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); lfo.start(t); o.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+}
+const festa = () => { bipe(784, 0.12, 0.25, 'triangle'); bipe(1047, 0.12, 0.25, 'triangle', 0.13); bipe(1568, 0.3, 0.25, 'triangle', 0.26); };
+function falar(txt) {
+  if (db.voz === false || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+
+/* ================= contagem 3-2-1 ================= */
+let contagem = null;
+function pararContagem() { if (contagem) { contagem.t.forEach(clearTimeout); contagem.el.remove(); contagem = null; } }
+function contar(aoLargar) {
+  pararContagem();
+  const el = document.createElement('div'); el.className = 'contagem';
+  el.innerHTML = '<b>3</b><small>Toque para cancelar</small>'; document.body.append(el);
+  contagem = { el, t: [] };
+  const mostra = (txt, vai) => { const b = document.createElement('b'); b.textContent = txt; if (vai) b.className = 'vai'; el.querySelector('b').replaceWith(b); };
+  bipe(880); vibrar(40);
+  contagem.t.push(setTimeout(() => { mostra('2'); bipe(880); vibrar(40); }, 1000));
+  contagem.t.push(setTimeout(() => { mostra('1'); bipe(880); vibrar(40); }, 2000));
+  contagem.t.push(setTimeout(() => { mostra('VAI!', true); apito(); vibrar(160); aoLargar(); }, 3000));
+  contagem.t.push(setTimeout(pararContagem, 3600));
+  el.onclick = () => { const largou = el.querySelector('.vai'); pararContagem(); if (!largou) toast('Contagem cancelada'); };
+}
+
+/* ================= evolução (gráfico) ================= */
+function dadosEvolucao(k) {
+  const p = PROVA[k], m = db.metas[k];
+  const porTempo = p.mede === 'tempo' && m.seg;
+  const dias = [...new Set(db.registros.filter(r => r.prova === k).map(r => r.data))].sort();
+  const pts = [];
+  for (const d of dias) {
+    const rs = regsDe(k, d);
+    if (porTempo) { const v = rs.filter(r => r.qtd >= m.qtd).sort((a, b) => a.seg - b.seg)[0]; if (v) pts.push({ d, v: v.seg, r: v }); }
+    else { const v = rs.sort((a, b) => (b.qtd - a.qtd) || (a.seg - b.seg))[0]; if (v) pts.push({ d, v: v.qtd, r: v }); }
+  }
+  return { pts: pts.slice(-12), porTempo, meta: porTempo ? m.seg : m.qtd };
+}
+function graficoEvolucao(k, box) {
+  const p = PROVA[k], m = db.metas[k], { pts, porTempo, meta } = dadosEvolucao(k);
+  const dm = d => { const x = paraData(d); return pad(x.getDate()) + '/' + pad(x.getMonth() + 1); };
+  const fmtV = v => porTempo ? fmtT(v) : fmtN(v) + ' ' + p.un;
+  if (pts.length < 2) {
+    box.innerHTML = `<div class="vazio" style="padding:18px 8px"><b>Ainda sem gráfico</b>Registre séries em 2 dias ou mais para ver sua evolução${porTempo ? ` (conta o melhor tempo nos dias em que fez ${fmtN(m.qtd)} ${p.un})` : ''}.</div>`;
+    return;
+  }
+  const W = 340, H = 160, L = 44, R = 14, T = 14, B = 24;
+  const vals = pts.map(q => q.v).concat(meta);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const folga = (hi - lo) * 0.15 || Math.max(1, hi * 0.1); lo -= folga; hi += folga;
+  if (!porTempo) lo = Math.max(0, lo);
+  // para cima = melhor: no tempo o eixo é invertido (menos tempo fica mais alto)
+  const y = v => porTempo ? T + (v - lo) / (hi - lo) * (H - T - B) : H - B - (v - lo) / (hi - lo) * (H - T - B);
+  const x = i => L + (pts.length === 1 ? 0 : i / (pts.length - 1) * (W - L - R));
+  const ticks = [0, 0.5, 1].map(f => lo + (hi - lo) * f);
+  const linha = pts.map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(q.v).toFixed(1)}`).join('');
+  box.innerHTML = `<div class="ler" id="ler"></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução de ${esc(nomeDe(p))}: ${pts.length} dias, do ${fmtV(pts[0].v)} ao ${fmtV(pts[pts.length - 1].v)}">
+      ${ticks.map(v => `<line class="grade" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="eixo" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${porTempo ? fmtT(v) : fmtN(Math.round(v * 10) / 10)}</text>`).join('')}
+      <line class="meta" x1="${L}" x2="${W - R}" y1="${y(meta).toFixed(1)}" y2="${y(meta).toFixed(1)}"/>
+      <text class="meta-t" x="${L + 4}" y="${(y(meta) - 5).toFixed(1)}">meta ${porTempo ? fmtT(meta) : fmtN(meta) + ' ' + p.un}</text>
+      <line class="cruz" id="cruz" y1="${T}" y2="${H - B}" x1="-10" x2="-10"/>
+      <path class="lin" d="${linha}"/>
+      ${pts.map((q, i) => `<circle class="pt ${atingiu(q.r, m) ? 'ok' : ''}" cx="${x(i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="4" data-i="${i}"/>`).join('')}
+      <text class="eixo" x="${L}" y="${H - 6}">${dm(pts[0].d)}</text><text class="eixo" x="${W - R}" y="${H - 6}" text-anchor="end">${dm(pts[pts.length - 1].d)}</text>
+    </svg>
+    <div class="nota">${porTempo ? `Melhor tempo do dia completando ${fmtN(m.qtd)} ${p.un}. Mais alto = mais rápido.` : `Melhor marca do dia.`} Ponto dourado = meta batida.</div>`;
+  const svgEl = $('svg', box), ler = $('#ler', box), cruz = $('#cruz', box), cs = $$('.pt', box);
+  const mostra = i => {
+    const q = pts[i]; cs.forEach((c, j) => c.classList.toggle('on', j === i));
+    cruz.setAttribute('x1', x(i)); cruz.setAttribute('x2', x(i));
+    ler.innerHTML = `<b class="num">${fmtN(q.r.qtd)} ${p.un} em ${fmtT(q.r.seg, true)}</b><span class="muted">${dm(q.d)}${atingiu(q.r, m) ? ' · <span class="ouro">meta batida</span>' : ''}</span>`;
+  };
+  const perto = e => { const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W; let mi = 0; pts.forEach((_, i) => { if (Math.abs(x(i) - px) < Math.abs(x(mi) - px)) mi = i; }); mostra(mi); };
+  svgEl.addEventListener('pointermove', perto); svgEl.addEventListener('pointerdown', perto);
+  svgEl.addEventListener('pointerleave', () => mostra(pts.length - 1));
+  mostra(pts.length - 1);
+}
+
+/* ================= data do TAF ================= */
+function diasParaTaf() { if (!db.dataTaf) return null; return Math.round((paraData(db.dataTaf) - paraData(hojeISO())) / 864e5); }
+function seloTaf() {
+  const n = diasParaTaf();
+  if (n === null) return `<a class="faltam def" href="#/metas">${IC.alvo.replace('class="i"', 'class="i" style="width:18px;height:18px"')}Definir a data do TAF</a>`;
+  if (n < 0) return '';
+  const txt = n === 0 ? 'Hoje é o TAF! Boa prova 🔥' : n === 1 ? '<b>Amanhã</b> é o TAF' : `Faltam <b>${n}</b> dias para o TAF`;
+  return `<a class="faltam" href="#/metas">${IC.relogio.replace('class="i"', 'class="i" style="width:18px;height:18px"')}<span>${txt}</span></a>`;
 }
 
 /* ================= Treino (cronômetro + quantidade) ================= */
@@ -407,16 +547,18 @@ function telaTreino(k) {
     <div class="controles"><button class="redondo" id="zerar">Zerar</button><button class="play" id="play" aria-label="Iniciar">${IC.play}</button><button class="redondo" id="digitar">Digitar</button></div>
     <div class="qtd"><button class="pm" id="menos" aria-label="Menos">−</button><button class="v" id="v"><b class="num" id="q">0</b><span>${p.conta ? 'toque aqui para contar' : esc(p.dica)}</span></button><button class="pm" id="mais" aria-label="Mais">+</button></div>
     <button class="btn pri bloco" id="registrar" style="margin-top:14px">Registrar série</button>
-    <div class="rot">Séries de hoje</div><div id="series"></div>`, { voltar: '#/inicio' });
+    <div class="rot">Séries de hoje</div><div id="series"></div>
+    <div class="rot">Evolução</div><div class="evo" id="evo"></div>`, { voltar: '#/inicio' });
   const elT = $('#tempo', t), rel = $('#rel', t), relD = $('#rel-d', t), play = $('#play', t), elQ = $('#q', t);
-  let avisou = m.seg && cronoSeg(c) > m.seg;
+  let avisou = m.seg && cronoSeg(c) > m.seg, avisou10 = m.seg && cronoSeg(c) > m.seg - 10;
   function desenhar() {
     const s = cronoSeg(c), passou = m.seg && s > m.seg;
     const [ini, dec] = fmtT(s, true).split(',');
     elT.innerHTML = `${ini}<small>,${dec}</small>`;
     rel.classList.toggle('passou', !!passou);
     relD.textContent = !m.seg ? '' : passou ? `Passou ${fmtT(s - m.seg)} do tempo da meta` : c.inicio || s ? `Faltam ${fmtT(Math.ceil(m.seg - s))} para o tempo da meta` : `Tempo da meta: ${fmtT(m.seg)}`;
-    if (passou && !avisou) { avisou = true; vibrar([120, 80, 120]); }
+    if (c.inicio && m.seg >= 20 && !avisou10 && s >= m.seg - 10 && !passou) { avisou10 = true; bipe(1175, 0.12); falar('Dez segundos'); }
+    if (passou && !avisou) { avisou = true; vibrar([120, 80, 120]); if (c.inicio) { apito(0.9); setTimeout(() => falar('Tempo da meta'), 950); } }
     if (c.inicio) raf = requestAnimationFrame(desenhar);
   }
   function estado() {
@@ -433,10 +575,11 @@ function telaTreino(k) {
   }
   play.onclick = () => {
     if (c.inicio) { c.base += Date.now() - c.inicio; c.inicio = null; segurarTela(false); }
-    else { c.inicio = Date.now(); segurarTela(true); vibrar(30); }
+    else if (!cronoSeg(c) && db.contagem !== false) { audio(); contar(() => { c.inicio = Date.now(); segurarTela(true); salvar(); estado(); }); return; }
+    else { c.inicio = Date.now(); segurarTela(true); vibrar(30); audio(); }
     salvar(); estado();
   };
-  $('#zerar', t).onclick = () => { c.base = 0; c.inicio = null; avisou = false; segurarTela(false); salvar(); estado(); };
+  $('#zerar', t).onclick = () => { pararContagem(); c.base = 0; c.inicio = null; avisou = avisou10 = false; segurarTela(false); salvar(); estado(); };
   $('#digitar', t).onclick = () => {
     const f = janela(`<h3>Digitar tempo</h3><p>Se cronometrou em outro relógio, digite aqui. Ex.: 0:52, 11:40 ou 1:05:00.</p>
       <label class="campo"><input id="dt" inputmode="numeric" placeholder="m:ss" value="${cronoSeg(c) ? fmtT(cronoSeg(c)) : ''}"></label>
@@ -444,7 +587,7 @@ function telaTreino(k) {
     setTimeout(() => $('#dt', f).focus(), 60);
     f.addEventListener('click', e => {
       const b = e.target.closest('[data-r]'); if (!b && e.target !== f) return;
-      if (b?.dataset.r === '1') { const s = lerT($('#dt', f).value); if (s == null) { toast('Use o formato m:ss'); return; } c.base = s * 1000; c.inicio = null; avisou = m.seg && s > m.seg; segurarTela(false); salvar(); estado(); }
+      if (b?.dataset.r === '1') { const s = lerT($('#dt', f).value); if (s == null) { toast('Use o formato m:ss'); return; } c.base = s * 1000; c.inicio = null; avisou = m.seg && s > m.seg; avisou10 = m.seg && s > m.seg - 10; segurarTela(false); salvar(); estado(); }
       f.remove();
     });
   };
@@ -469,27 +612,29 @@ function telaTreino(k) {
     const r = { id: uid(), data: hojeISO(), prova: k, qtd: c.qtd, seg, hora: Date.now() };
     const antes = atingiu(melhor(k, r.data), m);
     db.registros.push(r);
-    Object.assign(c, { base: 0, inicio: null, qtd: 0 }); avisou = false; segurarTela(false); salvar();
-    if (atingiu(r, m)) { vibrar([60, 60, 160]); toast(antes ? 'Meta batida de novo! 🔥' : 'META BATIDA! 🔥'); } else toast('Série registrada');
-    estado(); series();
+    Object.assign(c, { base: 0, inicio: null, qtd: 0 }); avisou = avisou10 = false; segurarTela(false); salvar();
+    if (atingiu(r, m)) { vibrar([60, 60, 160]); festa(); toast(antes ? 'Meta batida de novo! 🔥' : 'META BATIDA! 🔥'); } else toast('Série registrada');
+    estado(); series(); graficoEvolucao(k, $('#evo', t));
   };
   $('#series', t).addEventListener('click', async e => {
     const b = e.target.closest('[data-x]'); if (!b) return;
     if (!await confirmar('Apagar esta série?', { titulo: 'Apagar', ok: 'Apagar', perigo: true })) return;
-    db.registros = db.registros.filter(r => r.id !== b.dataset.x); salvar(); series();
+    db.registros = db.registros.filter(r => r.id !== b.dataset.x); salvar(); series(); graficoEvolucao(k, $('#evo', t));
   });
-  estado(); series();
+  estado(); series(); graficoEvolucao(k, $('#evo', t));
   if (c.inicio) segurarTela(true);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && trava) { trava = null; segurarTela(true); } });
 
 /* ================= Metas ================= */
 function telaMetas() {
-  const t = tela('Metas', `<p class="muted" style="margin-bottom:4px">Toque no nome para renomear a prova. Coloque a quantidade e o tempo máximo de cada uma, como pede o edital. A meta conta como batida quando você faz a quantidade dentro do tempo.</p>
+  const t = tela('Metas', `<label class="campo" style="margin:4px 0 18px"><span>Data do TAF</span><input type="date" id="dtaf" value="${esc(db.dataTaf || '')}"></label>
+    <p class="muted" style="margin-bottom:4px">Toque no nome para renomear a prova. Coloque a quantidade e o tempo máximo de cada uma, como pede o edital. A meta conta como batida quando você faz a quantidade dentro do tempo.</p>
     <div class="metas">${PROVAS.map(p => `<div class="linha" style="cursor:default"><div style="display:flex;align-items:center;gap:12px;width:100%">${foto(p, 40)}<label class="campo" style="flex:1"><input class="nomeprova" data-nome="${p.k}" value="${esc(nomeDe(p))}" placeholder="${esc(p.nome)}" aria-label="Nome da prova"></label></div>
       <div class="dois" style="width:100%"><label class="campo"><span>${esc(p.dica)} (${p.un})</span><input class="num" data-k="${p.k}" data-c="qtd" inputmode="decimal" value="${fmtN(db.metas[p.k].qtd)}"></label>
       <label class="campo"><span>Tempo máximo (m:ss)</span><input class="num" data-k="${p.k}" data-c="seg" inputmode="numeric" placeholder="sem limite" value="${db.metas[p.k].seg ? fmtT(db.metas[p.k].seg) : ''}"></label></div></div>`).join('')}</div>
     <button class="lnk" id="padrao" style="margin-top:14px">Voltar às metas de exemplo</button>`);
+  $('#dtaf', t).addEventListener('change', e => { db.dataTaf = e.target.value || null; salvar(); const n = diasParaTaf(); toast(n === null ? 'Data apagada' : n > 0 ? `Faltam ${n} dias para o TAF` : n === 0 ? 'Hoje é o TAF!' : 'Data salva'); });
   $$('input[data-nome]', t).forEach(i => i.addEventListener('change', () => {
     db.nomes ??= {}; const v = i.value.trim().slice(0, 40); const p = PROVA[i.dataset.nome];
     if (!v || v === p.nome) delete db.nomes[p.k]; else db.nomes[p.k] = v;
@@ -522,7 +667,7 @@ function textoRelatorio(iso) {
     if (!b) return `➖ ${nomeDe(p)}: não treinou`;
     return `${atingiu(b, m) ? '✅' : '❌'} ${nomeDe(p)}: ${fmtN(b.qtd)} ${p.un} em ${fmtT(b.seg, true)} (meta ${fmtMeta(p, m)}) · ${rs.length} ${rs.length > 1 ? 'séries' : 'série'}`;
   });
-  return `🔥 TAF Bombeiro${db.nome ? ' – ' + db.nome : ''}\nRelatório de ${fmtData(iso)} (${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()})\n\n${ls.join('\n')}\n\nMetas batidas: ${metasBatidas(iso)} de ${PROVAS.length}`;
+  return `🔥 TAF Bombeiro${db.nome ? ' – ' + db.nome : ''}\nRelatório de ${fmtData(iso)} (${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()})\n\n${ls.join('\n')}\n\nMetas batidas: ${metasBatidas(iso)} de ${PROVAS.length}${diasParaTaf() > 0 ? `\n⏳ Faltam ${diasParaTaf()} dias para o TAF` : ''}`;
 }
 function telaRelatorio() {
   const hoje = hojeISO();
@@ -567,11 +712,14 @@ function telaAjustes() {
   const t = tela('Ajustes', `<div class="form" style="margin-top:6px">
       <label class="campo"><span>Seu nome</span><input id="nome" value="${esc(db.nome)}" placeholder="Como quer ser chamado"></label>
       <div class="campo"><span>Cor do app</span><div class="cores">${CORES.map(([k, v, bg]) => `<button data-tema="${k}" class="${db.tema === k ? 'on' : ''}" aria-pressed="${db.tema === k}"><i style="background:${bg}">${db.tema === k ? IC.check : ''}</i>${v}</button>`).join('')}</div></div></div>
+    <div class="rot">Treino</div>
+    ${[['contagem', 'Contagem 3, 2, 1', 'Com apito na largada do cronômetro'], ['som', 'Sons e apito', 'Bipe aos 10 segundos e apito no tempo da meta'], ['voz', 'Voz', 'Fala "Dez segundos" e "Tempo da meta"']].map(([k, a, b]) => `<button class="chave" role="switch" data-chave="${k}" aria-checked="${db[k] !== false}"><span>${a}<small>${b}</small></span><i></i></button>`).join('')}
     <div class="rot">Cópia de segurança</div>
     <p class="muted">Os treinos ficam guardados só neste celular. Faça uma cópia de vez em quando e guarde no Google Drive, no e-mail ou no WhatsApp.</p>
     <p style="margin:10px 0 14px;font-weight:500">${db.ultimoBackup ? 'Última cópia: ' + fmtData(isoDe(new Date(db.ultimoBackup))) : 'Nenhuma cópia feita ainda.'}</p>
     <div class="form"><button class="btn pri bloco" id="backup">Fazer cópia de segurança</button>
       <label class="btn bloco" for="restaurar">Restaurar uma cópia</label><input type="file" id="restaurar" accept="application/json,.json" hidden></div>`, { voltar: '#/inicio' });
+  $$('[data-chave]', t).forEach(b => b.onclick = () => { const k = b.dataset.chave; db[k] = db[k] === false; salvar(); b.setAttribute('aria-checked', db[k] !== false); if (k === 'som' && db.som !== false) apito(0.4); });
   $('#nome', t).addEventListener('change', e => { db.nome = e.target.value.trim(); salvar(); toast('Nome salvo'); });
   $$('[data-tema]', t).forEach(b => b.onclick = () => { db.tema = b.dataset.tema; salvar(); aplicarTema(); telaAjustes(); });
   $('#backup', t).onclick = async () => {
